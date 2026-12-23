@@ -1,6 +1,6 @@
 # Accidental Close
 
-A lightweight Windows utility that prevents you from accidentally closing apps by intercepting window close (`X`) button clicks and `Alt+F4` with a quick confirmation prompt.
+A lightweight Windows utility that prevents you from closing apps by intercepting window close (`X`) button clicks and `Alt+F4` with a quick confirmation prompt.
 
 ## Features
 
