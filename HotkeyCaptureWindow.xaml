@@ -1,0 +1,54 @@
+<Window x:Class="Accidental_Close.HotkeyCaptureWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Select Hotkey"
+        Width="300"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner">
+    <Border Margin="10"
+            Background="{DynamicResource CardBgBrush}"
+            BorderBrush="{DynamicResource BorderBrushPrimary}"
+            BorderThickness="1"
+            CornerRadius="10">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="14"
+                              ShadowDepth="3"
+                              Opacity="0.4"
+                              Color="#000000" />
+        </Border.Effect>
+
+        <StackPanel Margin="18">
+            <TextBlock Text="Press any key or mouse button..."
+                       FontSize="13.5"
+                       FontWeight="SemiBold"
+                       TextAlignment="Center"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       Margin="0,0,0,14" />
+
+            <Button x:Name="CancelButton"
+                    Content="Cancel"
+                    Width="90"
+                    Height="28"
+                    HorizontalAlignment="Center"
+                    FontSize="12"
+                    Background="{DynamicResource ButtonSecondaryBgBrush}"
+                    Foreground="{DynamicResource ButtonSecondaryTextBrush}"
+                    BorderBrush="{DynamicResource ButtonSecondaryBorderBrush}"
+                    Cursor="Hand"
+                    Click="CancelButton_Click">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="6" />
+                    </Style>
+                </Button.Resources>
+            </Button>
+        </StackPanel>
+    </Border>
+</Window>
+

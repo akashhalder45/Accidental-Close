@@ -1,0 +1,538 @@
+﻿<Window x:Class="Accidental_Close.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Accidental Close Guard"
+        Width="560"
+        Height="525"
+        MinWidth="500"
+        MinHeight="490"
+        Background="{DynamicResource WindowBgBrush}"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Top Menu Bar -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource MenuBgBrush}"
+                BorderBrush="{DynamicResource BorderBrushPrimary}"
+                BorderThickness="0,0,0,1"
+                Padding="10,4">
+            <Menu Background="Transparent"
+                  Foreground="{DynamicResource TextPrimaryBrush}"
+                  FontSize="13">
+                <MenuItem x:Name="HomeMenuItem"
+                          Header="Home"
+                          Padding="10,6"
+                          Click="HomeMenuItem_Click" />
+                <MenuItem x:Name="SettingsMenuItem"
+                          Header="Settings"
+                          Padding="10,6"
+                          Click="SettingsMenuItem_Click" />
+                <MenuItem x:Name="AboutMenuItem"
+                          Header="About"
+                          Padding="10,6"
+                          Click="AboutMenuItem_Click" />
+            </Menu>
+        </Border>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Row="1" Margin="20">
+            <!-- HOME VIEW -->
+            <ScrollViewer x:Name="HomePanel"
+                          Visibility="Visible"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                <!-- Protection Status Card -->
+                <Border Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrushPrimary}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="18">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse x:Name="StatusDot"
+                                         Width="10"
+                                         Height="10"
+                                         Fill="#22C55E"
+                                         Margin="0,0,8,0" />
+                                <TextBlock x:Name="StatusTitleText"
+                                           Text="Protection is Active"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" />
+                            </StackPanel>
+                            <TextBlock Margin="18,6,12,0"
+                                       FontSize="12.5"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       Text="Prompts Yes / No before closing any Windows application when you click its X button." />
+                        </StackPanel>
+
+                        <Button x:Name="ToggleProtectionButton"
+                                Grid.Column="1"
+                                Content="Pause"
+                                MinWidth="100"
+                                Height="34"
+                                Padding="14,0"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                Foreground="#FFFFFF"
+                                Background="#2563EB"
+                                BorderBrush="#3B82F6"
+                                BorderThickness="1"
+                                Cursor="Hand"
+                                Click="ToggleProtectionButton_Click">
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="7" />
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Protection Apps List Card -->
+                <Border Margin="0,14,0,0"
+                        Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrushPrimary}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="18">
+                    <StackPanel>
+                        <TextBlock Text="Protection Apps List"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   Margin="0,0,0,10" />
+
+                        <RadioButton x:Name="ProtectAllAppsRadio"
+                                     GroupName="HomeProtectionScope"
+                                     Content="ALL (Protect all Windows apps)"
+                                     Foreground="{DynamicResource TextSecondaryBrush}"
+                                     FontSize="12.5"
+                                     Margin="0,0,0,6"
+                                     Checked="HomeProtectionScope_Changed" />
+
+                        <RadioButton x:Name="ProtectSelectedAppsRadio"
+                                     GroupName="HomeProtectionScope"
+                                     Content="Choose manually (Protect only selected apps)"
+                                     Foreground="{DynamicResource TextSecondaryBrush}"
+                                     FontSize="12.5"
+                                     Checked="HomeProtectionScope_Changed" />
+
+                        <StackPanel x:Name="ProtectedAppsEditorPanel"
+                                    Margin="20,10,0,0"
+                                    Visibility="Collapsed">
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <ComboBox x:Name="SystemAppsComboBox"
+                                          Grid.Column="0"
+                                          Height="30"
+                                          IsEditable="True"
+                                          IsTextSearchEnabled="True"
+                                          TextSearch.TextPath="Name"
+                                          StaysOpenOnEdit="True"
+                                          VerticalContentAlignment="Center"
+                                          ToolTip="Type to search available apps">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,8,0" />
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <Button Grid.Column="1"
+                                        Content="Add"
+                                        Width="52"
+                                        Height="30"
+                                        Margin="6,0,0,0"
+                                        Background="#2563EB"
+                                        Foreground="#FFFFFF"
+                                        BorderBrush="#3B82F6"
+                                        FontWeight="SemiBold"
+                                        Cursor="Hand"
+                                        Click="AddSystemAppButton_Click" />
+
+                                <Button Grid.Column="2"
+                                        Content="Refresh"
+                                        Width="64"
+                                        Height="30"
+                                        Margin="6,0,0,0"
+                                        Background="{DynamicResource ButtonSecondaryBgBrush}"
+                                        Foreground="{DynamicResource ButtonSecondaryTextBrush}"
+                                        BorderBrush="{DynamicResource ButtonSecondaryBorderBrush}"
+                                        Cursor="Hand"
+                                        Click="RefreshSystemAppsButton_Click" />
+                            </Grid>
+
+                            <ListBox x:Name="ProtectedAppsListBox"
+                                     Height="90"
+                                     Background="{DynamicResource InputBgBrush}"
+                                     Foreground="{DynamicResource TextSecondaryBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushPrimary}"
+                                     FontSize="12.5">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Margin="0,2">
+                                            <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,8,0" />
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Column="0"
+                                        Content="Browse .exe..."
+                                        Height="30"
+                                        Background="#2563EB"
+                                        Foreground="#FFFFFF"
+                                        BorderBrush="#3B82F6"
+                                        FontWeight="SemiBold"
+                                        Cursor="Hand"
+                                        Click="BrowseProtectedAppButton_Click">
+                                    <Button.Resources>
+                                        <Style TargetType="Border">
+                                            <Setter Property="CornerRadius" Value="6" />
+                                        </Style>
+                                    </Button.Resources>
+                                </Button>
+
+                                <Button Grid.Column="2"
+                                        Content="Remove Selected"
+                                        Height="30"
+                                        Background="{DynamicResource ButtonSecondaryBgBrush}"
+                                        Foreground="{DynamicResource ButtonSecondaryTextBrush}"
+                                        BorderBrush="{DynamicResource ButtonSecondaryBorderBrush}"
+                                        Cursor="Hand"
+                                        Click="RemoveProtectedAppButton_Click">
+                                    <Button.Resources>
+                                        <Style TargetType="Border">
+                                            <Setter Property="CornerRadius" Value="6" />
+                                        </Style>
+                                    </Button.Resources>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Quick Guide Card -->
+                <Border Margin="0,14,0,0"
+                        Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrushPrimary}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="18">
+                    <StackPanel>
+                        <TextBlock Text="How It Works"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   Margin="0,0,0,10" />
+                        <TextBlock x:Name="HowItWorksStep1"
+                                   Text="• Click the X button on Chrome, Google Drive, Explorer, or any Windows app."
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,6" />
+                        <TextBlock x:Name="HowItWorksStep2"
+                                   Text="• A confirmation popup appears asking if you really want to close the window."
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,6" />
+                        <TextBlock x:Name="HowItWorksStep3"
+                                   Text="• Runs quietly in the system tray beside your clock, Wi-Fi, and battery icons."
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- SETTINGS VIEW -->
+            <ScrollViewer x:Name="SettingsPanel"
+                          Visibility="Collapsed"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <!-- Behavior Options -->
+                    <Border Background="{DynamicResource CardBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrushPrimary}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="General Settings"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       Margin="0,0,0,12" />
+
+                            <CheckBox x:Name="CustomTitlebarCheckBox"
+                                      Content="Intercept custom titlebar apps (Chrome, Edge, Google Drive, Electron, Explorer)"
+                                      Foreground="{DynamicResource TextSecondaryBrush}"
+                                      FontSize="12.5"
+                                      Margin="0,0,0,8"
+                                      Checked="CustomTitlebarCheckBox_Changed"
+                                      Unchecked="CustomTitlebarCheckBox_Changed" />
+
+                            <CheckBox x:Name="InterceptAltF4CheckBox"
+                                      Content="Intercept Alt+F4 close shortcut"
+                                      Foreground="{DynamicResource TextSecondaryBrush}"
+                                      FontSize="12.5"
+                                      Margin="0,0,0,8"
+                                      Checked="InterceptAltF4CheckBox_Changed"
+                                      Unchecked="InterceptAltF4CheckBox_Changed" />
+
+                            <CheckBox x:Name="ShowPopupNearCursorCheckBox"
+                                      Content="Show confirmation popup near cursor (unchecked = center of screen)"
+                                      Foreground="{DynamicResource TextSecondaryBrush}"
+                                      FontSize="12.5"
+                                      Checked="ShowPopupNearCursorCheckBox_Changed"
+                                      Unchecked="ShowPopupNearCursorCheckBox_Changed" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Excluded Apps -->
+                    <Border x:Name="ExcludedAppsCard"
+                            Margin="0,12,0,0"
+                            Background="{DynamicResource CardBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrushPrimary}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0"
+                                       Text="Excluded Apps (.exe)"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       Margin="0,0,0,10" />
+
+                            <Grid Grid.Row="1" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <ComboBox x:Name="ExcludeAppsComboBox"
+                                          Grid.Column="0"
+                                          Height="30"
+                                          IsEditable="True"
+                                          IsTextSearchEnabled="True"
+                                          TextSearch.TextPath="Name"
+                                          StaysOpenOnEdit="True"
+                                          VerticalContentAlignment="Center"
+                                          ToolTip="Type to search available apps">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,8,0" />
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <Button Grid.Column="1"
+                                        Content="Add"
+                                        Width="52"
+                                        Height="30"
+                                        Margin="6,0,0,0"
+                                        Background="#2563EB"
+                                        Foreground="#FFFFFF"
+                                        BorderBrush="#3B82F6"
+                                        FontWeight="SemiBold"
+                                        Cursor="Hand"
+                                        Click="AddExcludeAppButton_Click" />
+
+                                <Button Grid.Column="2"
+                                        Content="Refresh"
+                                        Width="64"
+                                        Height="30"
+                                        Margin="6,0,0,0"
+                                        Background="{DynamicResource ButtonSecondaryBgBrush}"
+                                        Foreground="{DynamicResource ButtonSecondaryTextBrush}"
+                                        BorderBrush="{DynamicResource ButtonSecondaryBorderBrush}"
+                                        Cursor="Hand"
+                                        Click="RefreshSystemAppsButton_Click" />
+                            </Grid>
+
+                            <ListBox x:Name="ExcludedListBox"
+                                     Grid.Row="2"
+                                     Height="100"
+                                     Background="{DynamicResource InputBgBrush}"
+                                     Foreground="{DynamicResource TextSecondaryBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushPrimary}"
+                                     FontSize="12.5">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Margin="0,2">
+                                            <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,8,0" />
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <Grid Grid.Row="3" Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Column="0"
+                                        Content="Browse .exe..."
+                                        Height="32"
+                                        Background="#2563EB"
+                                        Foreground="#FFFFFF"
+                                        BorderBrush="#3B82F6"
+                                        FontWeight="SemiBold"
+                                        Cursor="Hand"
+                                        Click="BrowseExcludeButton_Click">
+                                    <Button.Resources>
+                                        <Style TargetType="Border">
+                                            <Setter Property="CornerRadius" Value="6" />
+                                        </Style>
+                                    </Button.Resources>
+                                </Button>
+
+                                <Button Grid.Column="2"
+                                        Content="Remove Selected"
+                                        Height="32"
+                                        Background="{DynamicResource ButtonSecondaryBgBrush}"
+                                        Foreground="{DynamicResource ButtonSecondaryTextBrush}"
+                                        BorderBrush="{DynamicResource ButtonSecondaryBorderBrush}"
+                                        Cursor="Hand"
+                                        Click="RemoveExcludeButton_Click">
+                                    <Button.Resources>
+                                        <Style TargetType="Border">
+                                            <Setter Property="CornerRadius" Value="6" />
+                                        </Style>
+                                    </Button.Resources>
+                                </Button>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ABOUT VIEW -->
+            <Border x:Name="AboutPanel"
+                    Visibility="Collapsed"
+                    Background="{DynamicResource CardBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrushPrimary}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="22"
+                    VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="Accidental Close Guard"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Text="Version 1.0.0"
+                               FontSize="12.5"
+                               FontWeight="Medium"
+                               Foreground="{DynamicResource AccentTextBrush}"
+                               Margin="0,4,0,14" />
+
+                    <TextBlock Text="Accidental Close Guard prevents you from accidentally closing important Windows applications such as Google Chrome, Google Drive, File Explorer, or any desktop window."
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,0,0,12" />
+
+
+                    <TextBlock Text="akashhalder45@gmail.com"
+                               FontSize="12.5"
+                               FontWeight="Medium"
+                               Foreground="{DynamicResource AccentTextBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,16,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Footer -->
+        <Grid Grid.Row="2" Margin="20,0,20,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1"
+                    Content="Hide to Tray"
+                    MinWidth="100"
+                    Height="32"
+                    Margin="0,0,8,0"
+                    Padding="12,0"
+                    Background="{DynamicResource ButtonSecondaryBgBrush}"
+                    Foreground="{DynamicResource ButtonSecondaryTextBrush}"
+                    BorderBrush="{DynamicResource ButtonSecondaryBorderBrush}"
+                    Cursor="Hand"
+                    Click="HideToTrayButton_Click">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="6" />
+                    </Style>
+                </Button.Resources>
+            </Button>
+
+            <Button Grid.Column="2"
+                    Content="Exit App"
+                    MinWidth="90"
+                    Height="32"
+                    Padding="12,0"
+                    Background="#991B1B"
+                    Foreground="#FFFFFF"
+                    BorderBrush="#DC2626"
+                    Cursor="Hand"
+                    Click="ExitAppButton_Click">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="6" />
+                    </Style>
+                </Button.Resources>
+            </Button>
+        </Grid>
+    </Grid>
+</Window>
